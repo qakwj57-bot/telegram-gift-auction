@@ -1,0 +1,6 @@
+node_modules
+.env
+
+k6-v0.48.0-linux-arm64.tar.gz
+nano
+load-test
