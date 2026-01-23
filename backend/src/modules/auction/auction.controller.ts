@@ -2,16 +2,14 @@ import {
   Controller,
   Get,
   Post,
-  Param,
   Body,
+  Param,
 } from '@nestjs/common';
 import { AuctionService } from './auction.service';
 
 @Controller('auctions')
 export class AuctionController {
-  constructor(
-    private readonly auctionService: AuctionService,
-  ) {}
+  constructor(private readonly auctionService: AuctionService) {}
 
   // 📄 все аукционы
   @Get()
@@ -25,22 +23,33 @@ export class AuctionController {
     return this.auctionService.findOne(id);
   }
 
-  // 🆕 СОЗДАНИЕ АУКЦИОНА (ДЛЯ DEMO)
+  // 🧠 СТАРЫЙ create (НЕ ТРОГАЕМ)
   @Post()
   create(
-    @Body() body: { title: string; startPrice: number },
+    @Body()
+    body: {
+      title: string;
+      startPrice: number;
+      endAt: string;
+    },
   ) {
-    if (!body?.title || !body?.startPrice) {
-      return {
-        error: 'title и startPrice обязательны',
-        example: {
-          title: 'Demo Auction',
-          startPrice: 500,
-        },
-      };
-    }
+    return this.auctionService.create({
+      title: body.title,
+      startPrice: body.startPrice,
+      endAt: new Date(body.endAt),
+    });
+  }
 
-    return this.auctionService.create(
+  // 🆕 DEMO СОЗДАНИЕ (ПРОСТО И БЕЗОПАСНО)
+  @Post('demo-create')
+  createDemo(
+    @Body()
+    body: {
+      title: string;
+      startPrice: number;
+    },
+  ) {
+    return this.auctionService.createDemo(
       body.title,
       body.startPrice,
     );
@@ -50,18 +59,12 @@ export class AuctionController {
   @Post(':id/bid')
   placeBid(
     @Param('id') id: string,
-    @Body() body: { amount: number; userId: string },
+    @Body()
+    body: {
+      amount: number;
+      userId: string;
+    },
   ) {
-    if (!body || !body.amount || !body.userId) {
-      return {
-        error: 'amount и userId обязательны',
-        example: {
-          amount: 100,
-          userId: 'demo-user',
-        },
-      };
-    }
-
     return this.auctionService.placeBid(
       id,
       body.amount,
