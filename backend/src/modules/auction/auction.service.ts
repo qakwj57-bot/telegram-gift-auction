@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { Auction, AuctionDocument } from './schemas/auction.schema';
+import { Auction, AuctionDocument } from './auction.schema';
 
 @Injectable()
 export class AuctionService {
