@@ -9,7 +9,9 @@ import { AuctionService } from './auction.service';
 
 @Controller('auctions')
 export class AuctionController {
-  constructor(private readonly auctionService: AuctionService) {}
+  constructor(
+    private readonly auctionService: AuctionService,
+  ) {}
 
   // 📄 все аукционы
   @Get()
@@ -23,12 +25,24 @@ export class AuctionController {
     return this.auctionService.findOne(id);
   }
 
-  // 🔥 ставка
+  // 🔥 ставка (DEMO SAFE)
   @Post(':id/bid')
   placeBid(
     @Param('id') id: string,
     @Body() body: { amount: number; userId: string },
   ) {
+    // 🛑 защита от пустого body (частая проблема)
+    if (!body || !body.amount || !body.userId) {
+      return {
+        error: 'amount и userId обязательны',
+        example: {
+          amount: 100,
+          userId: 'demo-user',
+        },
+      };
+    }
+
+    // 🔁 основной сервис (как было)
     return this.auctionService.placeBid(
       id,
       body.amount,

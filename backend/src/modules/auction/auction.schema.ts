@@ -40,6 +40,23 @@ export class Auction {
   // Финальная цена
   @Prop({ type: Number, default: null })
   finalPrice: number | null;
+
+  // История ставок (ВАЖНО для demo)
+  @Prop({
+    type: [
+      {
+        userId: { type: String, required: true },
+        amount: { type: Number, required: true },
+        createdAt: { type: Date, default: Date.now },
+      },
+    ],
+    default: [],
+  })
+  bidHistory: {
+    userId: string;
+    amount: number;
+    createdAt: Date;
+  }[];
 }
 
 export const AuctionSchema = SchemaFactory.createForClass(Auction);
