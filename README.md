@@ -67,7 +67,9 @@ To prevent race conditions under high load:
 ### Place a Bid
 
 **Endpoint**
+
 POST /auctions/:id/bid
+
 Request Body
 {
   "amount": 2000,
