@@ -5,25 +5,24 @@ import { Telegraf } from 'telegraf';
 export class BotService implements OnModuleInit, OnModuleDestroy {
   private bot!: Telegraf;
 
-onModuleInit() {
-  const token = process.env.BOT_TOKEN;
-  console.log('BOT_TOKEN =', process.env.BOT_TOKEN);
+  onModuleInit() {
+    const token = process.env.BOT_TOKEN;
+    console.log('BOT_TOKEN =', process.env.BOT_TOKEN);
 
-  if (!token) {
-    console.error('❌ BOT_TOKEN is not defined');
-    return;
-  }
+    if (!token) {
+      console.error('❌ BOT_TOKEN is not defined');
+      return;
+    }
 
-  this.bot = new Telegraf(token);
+    this.bot = new Telegraf(token);
 
-  this.bot.start((ctx) =>
-    ctx.reply('🤖 Bot is alive, backend works'),
-  );
+    this.bot.start((ctx) =>
+      ctx.reply('🤖 Bot is alive, backend works'),
+    );
 
-  this.bot.launch().then(() => {
-    console.log('🤖 Telegram bot launched');
-  });
-}
+    this.bot.launch().then(() => {
+      console.log('🤖 Telegram bot launched');
+    });
   }
 
   async onModuleDestroy() {
@@ -31,4 +30,3 @@ onModuleInit() {
       await this.bot.stop();
     }
   }
-}
