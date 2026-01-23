@@ -1,17 +1,21 @@
-# telegram-gift-auction
+# 🏆 Telegram Gift Auction — Backend
 
-Telegram Gift Auction backend demo for developer contest.
+Backend demo of a digital gift auction system, implemented as part of a developer contest.
+The project focuses on correctness, concurrency safety, and atomic business logic.
+
+---
 
 ## 📌 Description
 
-This project is a backend service that simulates an auction system for digital gifts.
-It was implemented as part of a developer challenge.
+This project simulates an auction system for digital gifts.
+It demonstrates how to safely handle concurrent bids, user balances, and auction lifecycle
+under high load using atomic database operations.
 
-The main focus of the project is:
-- correctness of business logic
-- atomic operations
-- concurrency safety
-- resistance to high load
+Key goals of the project:
+- Correct business logic
+- Atomic operations
+- Concurrency safety
+- Stability under high load
 
 ---
 
@@ -31,18 +35,18 @@ The main focus of the project is:
 - Atomic bid placement using MongoDB conditional updates
 - Automatic auction extension if a bid is placed in the last 30 seconds
 - Automatic user creation on first request
-- User balance and reserved funds handling
+- User balance management with reserved funds
 - Concurrency-safe logic under high load
 
 ---
 
 ## 👤 User Logic
 
-- Users are created automatically on first bid request
+- Users are created automatically on first bid
 - A default balance is assigned on creation
-- Balance checks and reservations are performed atomically
+- Balance checks and reservations are atomic
 - Failed bids do not affect user balance
-- No race conditions during concurrent bids
+- No race conditions during concurrent bidding
 
 ---
 
@@ -50,94 +54,53 @@ The main focus of the project is:
 
 To prevent race conditions under high load:
 
-- `findOneAndUpdate` with strict conditions is used for bids
-
 - `findOneAndUpdate` with strict conditions is used for bid placement
-- Only one request can update the auction state for a given bid
-- Balance reservation is atomic
-- If a bid fails, no partial updates occur
-- Auction end time extension is handled safely
+- Only one request can update the auction state per bid
+- User balance reservation is atomic
+- Failed operations do not leave partial updates
+- Auction end-time extension is handled safely
 
 ---
 
 ## 🚀 API Example
 
-### Place bid
+### Place a Bid
 
 **Endpoint**
 POST /auctions/:id/bid
-
-**Request body**
-```json
+Request Body
 {
   "amount": 2000,
   "userId": "user_1"
-} ```
-**Validation rules**
-- Amount must be greater than current auction price
-- Auction must be active
-- Auction must not be expired
-- User must have sufficient balance
-
-**Responses**
-- 200 OK — bid accepted
-- 400 Bad Request — invalid bid or insufficient balance
-- 404 Not Found — auction not found
-⚡ Load Testing
-
-Load testing was performed to verify concurrency safety and system stability.
-
-**Tool**
-autocannon
-
-**Command**
-```bash
-autocannon \
-  -c 50 \
-  -d 10 \
-  -m POST \
-  -H "Content-Type: application/json" \
-  -b '{"amount":2000,"userId":"load_user"}' \
-  http://localhost:3000/auctions/{auctionId}/bid
-Test conditions
-50 concurrent connections
-10 seconds duration
-Same auction ID
-Multiple users bidding simultaneously
-Result
-~230 total requests processed
-Backend remained stable under load
-No crashes or deadlocks
-Invalid bids correctly rejected
-Auction state remained consistent
-No user balance corruption detected
-🧪 Error Handling
-The API returns clear and consistent error responses:
-Invalid bid amount
-Insufficient user balance
+}
+Validation Rules
+Bid amount must be higher than the current auction price
+Auction must be active
+Auction must not be expired
+User must have sufficient balance
+Responses
+Status
+Description
+200 OK
+Bid accepted
+400 Bad Request
+Invalid bid or insufficient balance
+404 Not Found
 Auction not found
-Auction already finished
-Concurrent update rejection
-All errors are handled without partial database updates.
-🧩 Project Structure
-src/
- ├── auctions/
- │   ├── auction.controller.ts
- │   ├── auction.service.ts
- │   ├── auction.schema.ts
- │   └── dto/
- ├── users/
- │   ├── user.service.ts
- │   └── user.schema.ts
- ├── common/
- │   └── database/
- └── app.module.ts
-🚀 How to Run
-npm install
-npm run start:dev
-Environment variables
-MONGODB_URI=mongodb://localhost:27017/auction
-PORT=3000
-✅ Conclusion
-This backend implementation safely handles concurrent bidding scenarios, ensures data integrity under high load, and demonstrates correct usage of atomic database operations.
-The solution satisfies the requirements of the developer challenge and can be extended for production use.
+✅ Как реально отправить запрос (пример)
+curl (самый понятный)
+curl -X POST http://localhost:3000/auctions/65a7f1c8a3b2c9e123456789/bid \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 2000,
+    "userId": "user_1"
+  }'
+  Postman / Insomnia
+Method: POST
+URL:http://localhost:3000/auctions/{auctionId}/bid
+Headers:Content-Type: application/json
+Body → raw → JSON
+{
+  "amount": 2000,
+  "userId": "user_1"
+}
