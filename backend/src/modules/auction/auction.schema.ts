@@ -1,4 +1,4 @@
-	mport { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
 
 export type AuctionDocument = Auction & Document;
@@ -14,15 +14,15 @@ export class Auction {
   @Prop({ default: 0 })
   currentPrice: number;
 
-  @Prop({ type: Types.ObjectId, required: false })
-  currentBidder?: Types.ObjectId;
+  @Prop({ type: Types.ObjectId, default: null })
+  currentBidder: Types.ObjectId | null;
 
   @Prop({
     type: [
       {
-        bidder: { type: Types.ObjectId },
-        amount: Number,
-        createdAt: Date,
+        bidder: { type: Types.ObjectId, ref: 'User' },
+        amount: { type: Number },
+        createdAt: { type: Date },
       },
     ],
     default: [],
@@ -37,7 +37,7 @@ export class Auction {
   endAt: Date;
 
   @Prop({ default: false })
-  extended: boolean;
+  isFinished: boolean;
 }
 
 export const AuctionSchema = SchemaFactory.createForClass(Auction);
