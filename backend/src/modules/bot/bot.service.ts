@@ -3,11 +3,12 @@ import { Telegraf } from 'telegraf';
 
 @Injectable()
 export class BotService implements OnModuleInit, OnModuleDestroy {
-  private bot!: Telegraf;
+  private bot: Telegraf | null = null;
 
-  onModuleInit() {
+  onModuleInit(): void {
     const token = process.env.BOT_TOKEN;
-    console.log('BOT_TOKEN =', process.env.BOT_TOKEN);
+
+    console.log('BOT_TOKEN =', token);
 
     if (!token) {
       console.error('❌ BOT_TOKEN is not defined');
@@ -16,17 +17,18 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
 
     this.bot = new Telegraf(token);
 
-    this.bot.start((ctx) =>
-      ctx.reply('🤖 Bot is alive, backend works'),
-    );
+    this.bot.start((ctx) => {
+      ctx.reply('🤖 Bot is alive, backend works');
+    });
 
     this.bot.launch().then(() => {
       console.log('🤖 Telegram bot launched');
     });
   }
 
-  async onModuleDestroy() {
+  async onModuleDestroy(): Promise<void> {
     if (this.bot) {
       await this.bot.stop();
     }
   }
+}
