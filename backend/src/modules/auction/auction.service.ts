@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Auction, AuctionDocument } from './auction.schema';
@@ -14,90 +10,63 @@ export class AuctionService {
     private auctionModel: Model<AuctionDocument>,
   ) {}
 
-  // 📄 все аукционы
-  async findAll() {
-    return this.auctionModel.find().sort({ createdAt: -1 });
-  }
-
-  // 📄 один аукцион
-  async findOne(id: string) {
-    const auction = await this.auctionModel.findById(id);
-    if (!auction) {
-      throw new NotFoundException('Аукцион не найден');
-    }
-    return auction;
-  }
-
-  // 🧠 СТАРЫЙ МЕТОД (НЕ ТРОГАЕМ)
+  // ✅ CREATE AUCTION (DEMO)
   async create(data: {
     title: string;
-    startPrice: number;
+    startingPrice: number;
     endAt: Date;
   }) {
     const auction = new this.auctionModel({
       title: data.title,
-      startPrice: data.startPrice,
-      currentPrice: data.startPrice,
+      startPrice: data.startingPrice,
+      currentPrice: data.startingPrice,
       endAt: data.endAt,
       isActive: true,
-      extended: false,
     });
 
     return auction.save();
   }
 
-  // 🆕 DEMO СОЗДАНИЕ (БЕЗ ЛОМКИ СТАРОГО)
-  async createDemo(title: string, startPrice: number) {
-    const endAt = new Date(Date.now() + 60 * 60 * 1000); // +1 час
-
-    const auction = new this.auctionModel({
-      title,
-      startPrice,
-      currentPrice: startPrice,
-      endAt,
-      isActive: true,
-      extended: false,
-    });
-
-    return auction.save();
+  // ✅ GET ALL
+  async findAll() {
+    return this.auctionModel.find().sort({ createdAt: -1 }).exec();
   }
 
-  // 🔥 СТАВКА (SAFE DEMO)
-  async placeBid(auctionId: string, amount: number, userId: string) {
-    const auction = await this.auctionModel.findById(auctionId);
+  // ✅ GET ONE
+  async findById(id: string) {
+    const auction = await this.auctionModel.findById(id).exec();
+    if (!auction) throw new NotFoundException('Auction not found');
+    return auction;
+  }
 
-    if (!auction) {
-      throw new NotFoundException('Аукцион не найден');
-    }
+  // ✅ PLACE BID (ANTI-SNIPING BASIC)
+  async placeBid(
+    auctionId: string,
+    bidderId: string,
+    amount: number,
+  ) {
+    const auction = await this.auctionModel.findById(auctionId).exec();
+    if (!auction) throw new NotFoundException('Auction not found');
 
     if (!auction.isActive) {
-      throw new BadRequestException('Аукцион завершён');
+      throw new BadRequestException('Auction ended');
     }
 
     if (amount <= auction.currentPrice) {
-      throw new BadRequestException('Ставка должна быть больше текущей');
+      throw new BadRequestException('Bid too low');
     }
 
-    // обновляем цену и пользователя
-    auction.currentPrice = amount;
-    auction.lastBidUser = userId;
-    auction.currentBidder = userId;
-
-    // сохраняем историю ставок (ВАЖНО)
-    auction.bidHistory.push({
-      userId,
-      amount,
-      createdAt: new Date(),
-    });
-
-    // ⏳ anti-sniping
+    // anti-sniping: если меньше 1 мин — продлеваем
     const now = new Date();
     const diff = auction.endAt.getTime() - now.getTime();
 
-    if (diff < 60 * 1000 && !auction.extended) {
-      auction.endAt = new Date(auction.endAt.getTime() + 60 * 1000);
+    if (diff < 60_000) {
+      auction.endAt = new Date(auction.endAt.getTime() + 60_000);
       auction.extended = true;
     }
+
+    auction.currentPrice = amount;
+    auction.lastBidUser = bidderId;
 
     return auction.save();
   }
