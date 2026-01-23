@@ -5,62 +5,27 @@ export type AuctionDocument = Auction & Document;
 
 @Schema({ timestamps: true })
 export class Auction {
-  // 📛 Название лота
-  @Prop({ required: true, trim: true })
+  @Prop({ required: true })
   title: string;
 
-  // 💰 Стартовая цена
-  @Prop({ required: true, min: 1 })
+  // стартовая цена (для demo-create)
+  @Prop({ required: true, min: 0 })
   startPrice: number;
 
-  // 💰 Текущая цена
-  @Prop({ required: true, default: 0 })
+  // текущая цена (чтобы старый код не падал)
+  @Prop({ default: 0 })
   currentPrice: number;
 
-  // ⏰ Дата окончания
-  @Prop({ required: true })
-  endAt: Date;
-
-  // ✅ Активен ли аукцион
-  @Prop({ default: true })
-  isActive: boolean;
-
-  // ⏳ Было ли продление (anti-sniping)
-  @Prop({ default: false })
-  extended: boolean;
-
-  // 👤 ПОСЛЕДНИЙ пользователь (используется в сервисе)
-  @Prop({ type: String, default: null })
-  lastBidUser: string | null;
-
-  // 👤 Текущий лидер ставки (старое поле — оставляем)
-  @Prop({ type: String, default: null })
-  currentBidder: string | null;
-
-  // 🏆 Победитель
-  @Prop({ type: String, default: null })
-  winner: string | null;
-
-  // 💵 Финальная цена
-  @Prop({ type: Number, default: null })
-  finalPrice: number | null;
-
-  // 📜 История ставок
+  // статус аукциона
   @Prop({
-    type: [
-      {
-        userId: { type: String, required: true },
-        amount: { type: Number, required: true },
-        createdAt: { type: Date, default: Date.now },
-      },
-    ],
-    default: [],
+    enum: ['active', 'finished'],
+    default: 'active',
   })
-  bidHistory: {
-    userId: string;
-    amount: number;
-    createdAt: Date;
-  }[];
+  status: 'active' | 'finished';
+
+  // id победителя (опционально)
+  @Prop({ default: null })
+  winnerId: string | null;
 }
 
 export const AuctionSchema = SchemaFactory.createForClass(Auction);
