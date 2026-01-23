@@ -8,24 +8,25 @@ export class Auction {
   @Prop({ required: true })
   title: string;
 
-  // стартовая цена (для demo-create)
-  @Prop({ required: true, min: 0 })
+  @Prop({ required: true })
   startPrice: number;
 
-  // текущая цена (чтобы старый код не падал)
-  @Prop({ default: 0 })
+  @Prop({ required: true })
   currentPrice: number;
 
-  // статус аукциона
-  @Prop({
-    enum: ['active', 'finished'],
-    default: 'active',
-  })
-  status: 'active' | 'finished';
+  // ⏱ обязательно для аукциона
+  @Prop({ required: true })
+  endAt: Date;
 
-  // id победителя (опционально)
-  @Prop({ default: null })
-  winnerId: string | null;
+  @Prop({ default: true })
+  isActive: boolean;
+
+  // anti-sniping (продление)
+  @Prop({ default: false })
+  extended: boolean;
+
+  @Prop()
+  lastBidUser?: string;
 }
 
 export const AuctionSchema = SchemaFactory.createForClass(Auction);
