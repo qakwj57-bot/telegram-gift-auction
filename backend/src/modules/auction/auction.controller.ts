@@ -1,51 +1,49 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Param,
-} from '@nestjs/common';
+import { Controller, Get, Post, Body, Param } from '@nestjs/common';
 import { AuctionService } from './auction.service';
 
 @Controller('auctions')
 export class AuctionController {
   constructor(private readonly auctionService: AuctionService) {}
 
-  // 📄 все аукционы
-  @Get()
-  findAll() {
-    return this.auctionService.findAll();
-  }
-
-  // 📄 один аукцион
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.auctionService.findOne(id);
-  }
-
-  // 🧠 СТАРЫЙ МЕТОД (ОСТАВЛЯЕМ)
+  // 👉 DEMO: создать аукцион
   @Post()
-  create(@Body() body: {
-    title: string;
-    startPrice: number;
-    endAt: string;
-  }) {
+  async createAuction(
+    @Body()
+    body: {
+      title: string;
+      startingPrice: number;
+      endAt: string;
+    },
+  ) {
     return this.auctionService.create({
       title: body.title,
-      startPrice: body.startPrice,
+      startingPrice: body.startingPrice,
       endAt: new Date(body.endAt),
     });
   }
 
-  // 🆕 DEMO МЕТОД
-  @Post('demo-create')
-  createDemo(@Body() body: {
-    title: string;
-    startPrice: number;
-  }) {
-    return this.auctionService.createDemo(
-      body.title,
-      body.startPrice,
+  // 👉 DEMO: список аукционов
+  @Get()
+  async getAll() {
+    return this.auctionService.findAll();
+  }
+
+  // 👉 DEMO: один аукцион
+  @Get(':id')
+  async getOne(@Param('id') id: string) {
+    return this.auctionService.findById(id);
+  }
+
+  // 👉 DEMO: ставка
+  @Post(':id/bid')
+  async placeBid(
+    @Param('id') id: string,
+    @Body() body: { bidderId: string; amount: number },
+  ) {
+    return this.auctionService.placeBid(
+      id,
+      body.bidderId,
+      body.amount,
     );
   }
 }
