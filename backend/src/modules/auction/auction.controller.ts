@@ -25,13 +25,33 @@ export class AuctionController {
     return this.auctionService.findOne(id);
   }
 
-  // 🔥 ставка (DEMO SAFE)
+  // 🆕 СОЗДАНИЕ АУКЦИОНА (ДЛЯ DEMO)
+  @Post()
+  create(
+    @Body() body: { title: string; startPrice: number },
+  ) {
+    if (!body?.title || !body?.startPrice) {
+      return {
+        error: 'title и startPrice обязательны',
+        example: {
+          title: 'Demo Auction',
+          startPrice: 500,
+        },
+      };
+    }
+
+    return this.auctionService.create(
+      body.title,
+      body.startPrice,
+    );
+  }
+
+  // 🔥 ставка
   @Post(':id/bid')
   placeBid(
     @Param('id') id: string,
     @Body() body: { amount: number; userId: string },
   ) {
-    // 🛑 защита от пустого body (частая проблема)
     if (!body || !body.amount || !body.userId) {
       return {
         error: 'amount и userId обязательны',
@@ -42,7 +62,6 @@ export class AuctionController {
       };
     }
 
-    // 🔁 основной сервис (как было)
     return this.auctionService.placeBid(
       id,
       body.amount,
