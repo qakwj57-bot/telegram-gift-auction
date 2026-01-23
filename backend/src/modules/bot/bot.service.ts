@@ -3,22 +3,28 @@ import { Telegraf } from 'telegraf';
 
 @Injectable()
 export class BotService implements OnModuleInit, OnModuleDestroy {
-  private bot: Telegraf;
+  private bot?: Telegraf;
 
   async onModuleInit() {
+    // 🔒 На Render бот ОТКЛЮЧЕН (чтобы не было 409 Conflict)
+    if (process.env.RENDER === 'true') {
+      console.log('🤖 Telegram bot disabled on Render');
+      return;
+    }
+
     const token = process.env.BOT_TOKEN;
 
-    console.log('BOT_TOKEN =', token ? 'OK (hidden)' : 'UNDEFINED');
-
     if (!token) {
-      console.error('❌ BOT_TOKEN is not defined');
+      console.log('🤖 BOT_TOKEN not set, bot skipped');
       return;
     }
 
     this.bot = new Telegraf(token);
 
-    // 💥 ОБЯЗАТЕЛЬНО: сбрасываем webhook / другие getUpdates
-    await this.bot.telegram.deleteWebhook({ drop_pending_updates: true });
+    // сброс возможных webhook / getUpdates
+    await this.bot.telegram.deleteWebhook({
+      drop_pending_updates: true,
+    });
 
     this.bot.start((ctx) => {
       ctx.reply('🤖 Bot is alive, backend works');
