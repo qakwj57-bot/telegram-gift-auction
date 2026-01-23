@@ -23,16 +23,13 @@ export class AuctionController {
     return this.auctionService.findOne(id);
   }
 
-  // 🧠 СТАРЫЙ create (НЕ ТРОГАЕМ)
+  // 🧠 СТАРЫЙ МЕТОД (ОСТАВЛЯЕМ)
   @Post()
-  create(
-    @Body()
-    body: {
-      title: string;
-      startPrice: number;
-      endAt: string;
-    },
-  ) {
+  create(@Body() body: {
+    title: string;
+    startPrice: number;
+    endAt: string;
+  }) {
     return this.auctionService.create({
       title: body.title,
       startPrice: body.startPrice,
@@ -40,35 +37,15 @@ export class AuctionController {
     });
   }
 
-  // 🆕 DEMO СОЗДАНИЕ (ПРОСТО И БЕЗОПАСНО)
+  // 🆕 DEMO МЕТОД
   @Post('demo-create')
-  createDemo(
-    @Body()
-    body: {
-      title: string;
-      startPrice: number;
-    },
-  ) {
+  createDemo(@Body() body: {
+    title: string;
+    startPrice: number;
+  }) {
     return this.auctionService.createDemo(
       body.title,
       body.startPrice,
-    );
-  }
-
-  // 🔥 ставка
-  @Post(':id/bid')
-  placeBid(
-    @Param('id') id: string,
-    @Body()
-    body: {
-      amount: number;
-      userId: string;
-    },
-  ) {
-    return this.auctionService.placeBid(
-      id,
-      body.amount,
-      body.userId,
     );
   }
 }
