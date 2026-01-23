@@ -5,8 +5,9 @@
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
-    "build": "nest build",
-    "start": "node dist/main.js"
+  "scripts": {
+  "build": "npx nest build",
+  "start": "node dist/main.js"
   },
   "dependencies": {
     "@nestjs/common": "^10.2.5",
