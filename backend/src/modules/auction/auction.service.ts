@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Auction, AuctionDocument } from './schemas/auction.schema';
@@ -42,7 +46,7 @@ export class AuctionService {
     return auction.save();
   }
 
-  // 🆕 DEMO МЕТОД (ДОБАВЛЕН)
+  // 🆕 DEMO СОЗДАНИЕ (БЕЗ ЛОМКИ СТАРОГО)
   async createDemo(title: string, startPrice: number) {
     const endAt = new Date(Date.now() + 60 * 60 * 1000); // +1 час
 
@@ -58,7 +62,7 @@ export class AuctionService {
     return auction.save();
   }
 
-  // 🔥 ставка
+  // 🔥 СТАВКА (SAFE DEMO)
   async placeBid(auctionId: string, amount: number, userId: string) {
     const auction = await this.auctionModel.findById(auctionId);
 
@@ -74,10 +78,19 @@ export class AuctionService {
       throw new BadRequestException('Ставка должна быть больше текущей');
     }
 
+    // обновляем цену и пользователя
     auction.currentPrice = amount;
     auction.lastBidUser = userId;
+    auction.currentBidder = userId;
 
-    // anti-sniping (продление)
+    // сохраняем историю ставок (ВАЖНО)
+    auction.bidHistory.push({
+      userId,
+      amount,
+      createdAt: new Date(),
+    });
+
+    // ⏳ anti-sniping
     const now = new Date();
     const diff = auction.endAt.getTime() - now.getTime();
 

@@ -5,43 +5,47 @@ export type AuctionDocument = Auction & Document;
 
 @Schema({ timestamps: true })
 export class Auction {
-  // Название лота
+  // 📛 Название лота
   @Prop({ required: true, trim: true })
   title: string;
 
-  // Стартовая цена
+  // 💰 Стартовая цена
   @Prop({ required: true, min: 1 })
   startPrice: number;
 
-  // Текущая цена
+  // 💰 Текущая цена
   @Prop({ required: true, default: 0 })
   currentPrice: number;
 
-  // Дата окончания
+  // ⏰ Дата окончания
   @Prop({ required: true })
   endAt: Date;
 
-  // Активен ли аукцион
+  // ✅ Активен ли аукцион
   @Prop({ default: true })
   isActive: boolean;
 
-  // Было ли продление (anti-sniping)
+  // ⏳ Было ли продление (anti-sniping)
   @Prop({ default: false })
   extended: boolean;
 
-  // Текущий лидер ставки
+  // 👤 ПОСЛЕДНИЙ пользователь (используется в сервисе)
+  @Prop({ type: String, default: null })
+  lastBidUser: string | null;
+
+  // 👤 Текущий лидер ставки (старое поле — оставляем)
   @Prop({ type: String, default: null })
   currentBidder: string | null;
 
-  // Победитель
+  // 🏆 Победитель
   @Prop({ type: String, default: null })
   winner: string | null;
 
-  // Финальная цена
+  // 💵 Финальная цена
   @Prop({ type: Number, default: null })
   finalPrice: number | null;
 
-  // История ставок (ВАЖНО для demo)
+  // 📜 История ставок
   @Prop({
     type: [
       {
